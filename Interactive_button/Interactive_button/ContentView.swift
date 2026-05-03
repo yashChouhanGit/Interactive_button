@@ -1,198 +1,149 @@
 import SwiftUI
 
-struct ButtonStyleRow: Identifiable {
-    let id = UUID()
-    let title: String
-    let subtitle: String
-    let view: AnyView
-}
-
 struct ContentView: View {
-
-    @State private var isLoading = false
-
-    var buttonStyles: [ButtonStyleRow] {
-        [
-            ButtonStyleRow(
-                title: "Filled",
-                subtitle: ".borderedProminent",
-                view: AnyView(
-                    Button("Tap Me") {}
-                        .buttonStyle(.borderedProminent)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Bordered",
-                subtitle: ".bordered",
-                view: AnyView(
-                    Button("Tap Me") {}
-                        .buttonStyle(.bordered)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Borderless",
-                subtitle: ".borderless",
-                view: AnyView(
-                    Button("Tap Me") {}
-                        .buttonStyle(.borderless)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Plain",
-                subtitle: ".plain",
-                view: AnyView(
-                    Button("Tap Me") {}
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.primary)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Destructive",
-                subtitle: "tint(.red)",
-                view: AnyView(
-                    Button("Delete") {}
-                        .buttonStyle(.borderedProminent)
-                        .tint(.red)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Capsule",
-                subtitle: "Custom shape",
-                view: AnyView(
-                    Button("Tap Me") {}
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.blue))
-                        .foregroundStyle(.white)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Outlined",
-                subtitle: "Custom stroke",
-                view: AnyView(
-                    Button("Tap Me") {}
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        .background(
-                            Capsule().stroke(Color.blue, lineWidth: 2)
-                        )
-                        .foregroundStyle(.blue)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Icon Button",
-                subtitle: "Label with icon",
-                view: AnyView(
-                    Button {
-                    } label: {
-                        Label("Favourite", systemImage: "heart.fill")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.pink)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Icon Only",
-                subtitle: "SF Symbol circle",
-                view: AnyView(
-                    Button {
-                    } label: {
-                        Image(systemName: "star.fill")
-                            .font(.title2)
-                            .padding(12)
-                            .background(Circle().fill(Color.yellow))
-                            .foregroundStyle(.white)
-                    }
-                    .buttonStyle(.plain)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Loading",
-                subtitle: "Async action state",
-                view: AnyView(
-                    LoadingButton()
-                )
-            ),
-            ButtonStyleRow(
-                title: "Gradient",
-                subtitle: "LinearGradient fill",
-                view: AnyView(
-                    Button("Tap Me") {}
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        .background(
-                            Capsule().fill(
-                                LinearGradient(
-                                    colors: [.purple, .blue],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                        )
-                        .foregroundStyle(.white)
-                )
-            ),
-            ButtonStyleRow(
-                title: "Shadowed",
-                subtitle: "Custom shadow",
-                view: AnyView(
-                    Button("Tap Me") {}
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(Color.white)
-                                .shadow(color: .black.opacity(0.2), radius: 6, x: 0, y: 4)
-                        )
-                        .foregroundStyle(.blue)
-                )
-            ),
-        ]
-    }
-
     var body: some View {
         NavigationStack {
-            List(buttonStyles) { row in
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(row.title)
-                            .font(.headline)
-                        Text(row.subtitle)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+            List {
+
+                // MARK: System Styles
+                Section("System Styles") {
+                    ButtonRow(label: "Bordered Prominent", subtitle: ".borderedProminent") {
+                        Button("Tap") {}.buttonStyle(.borderedProminent)
                     }
-                    Spacer()
-                    row.view
+                    ButtonRow(label: "Bordered", subtitle: ".bordered") {
+                        Button("Tap") {}.buttonStyle(.bordered)
+                    }
+                    ButtonRow(label: "Borderless", subtitle: ".borderless") {
+                        Button("Tap") {}.buttonStyle(.borderless)
+                    }
+                    ButtonRow(label: "Plain", subtitle: ".plain") {
+                        Button("Tap") {}.buttonStyle(.plain)
+                    }
                 }
-                .padding(.vertical, 6)
+
+                // MARK: Color & Tint
+                Section("Color & Tint") {
+                    ButtonRow(label: "Destructive", subtitle: ".tint(.red)") {
+                        Button("Delete") {}.buttonStyle(.borderedProminent).tint(.red)
+                    }
+                    ButtonRow(label: "Orange", subtitle: ".tint(.orange)") {
+                        Button("Action") {}.buttonStyle(.borderedProminent).tint(.orange)
+                    }
+                    ButtonRow(label: "Gradient Fill", subtitle: "LinearGradient") {
+                        GradientButton()
+                    }
+                }
+
+                // MARK: Shape
+                Section("Shape") {
+                    ButtonRow(label: "Capsule Fill", subtitle: "Custom capsule") {
+                        CapsuleFillButton()
+                    }
+                    ButtonRow(label: "Capsule Outline", subtitle: "Stroke border") {
+                        CapsuleOutlineButton()
+                    }
+                    ButtonRow(label: "Rounded Card", subtitle: "Shadow + fill") {
+                        ShadowedButton()
+                    }
+                    ButtonRow(label: "Pill", subtitle: ".controlSize(.large)") {
+                        Button("Continue") {}
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+                    }
+                }
+
+                // MARK: Icon
+                Section("Icon") {
+                    ButtonRow(label: "Label + Icon", subtitle: "Label(title:image:)") {
+                        Button { } label: { Label("Like", systemImage: "heart.fill") }
+                            .buttonStyle(.borderedProminent).tint(.pink)
+                    }
+                    ButtonRow(label: "Icon Only — Circle", subtitle: "SF Symbol + Circle") {
+                        IconCircleButton(icon: "star.fill", color: .yellow)
+                    }
+                    ButtonRow(label: "Icon Only — Square", subtitle: "RoundedRectangle") {
+                        IconSquareButton(icon: "square.and.arrow.up", color: .blue)
+                    }
+                }
+
+                // MARK: FAB Style
+                Section("FAB Style") {
+                    ButtonRow(label: "FAB — Solid", subtitle: "Circle fill") {
+                        FABSolidButton()
+                    }
+                    ButtonRow(label: "FAB — Dashed", subtitle: "Dashed stroke") {
+                        FABDashedButton()
+                    }
+                    ButtonRow(label: "FAB — Gradient", subtitle: "Radial gradient") {
+                        FABGradientButton()
+                    }
+                    ButtonRow(label: "FAB — Glow", subtitle: "Shadow glow") {
+                        FABGlowButton()
+                    }
+                    NavigationLink(destination: FABFanDetailView()) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("FAB Fan Animation")
+                                    .font(.subheadline).fontWeight(.medium)
+                                Text("Semicircle spread · customizable")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            ZStack {
+                                Circle()
+                                    .fill(Color(red: 0.40, green: 0.35, blue: 0.88))
+                                    .frame(width: 38, height: 38)
+                                Image(systemName: "xmark")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(.white)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+
+                // MARK: Tab Bar FAB
+                Section("Tab Bar FAB") {
+                    NavigationLink(destination: RaisedTabFABView()) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Raised Tab FAB")
+                                    .font(.subheadline).fontWeight(.medium)
+                                Text("Tab bar with elevated center button")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            ZStack {
+                                Circle()
+                                    .fill(Color(red: 0.08, green: 0.73, blue: 0.96))
+                                    .frame(width: 38, height: 38)
+                                Image(systemName: "plus")
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(.white)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+
+                // MARK: Interactive
+                Section("Interactive") {
+                    ButtonRow(label: "Loading", subtitle: "ProgressView on tap") {
+                        LoadingButton()
+                    }
+                    ButtonRow(label: "Toggle", subtitle: "Stateful fill") {
+                        ToggleButton()
+                    }
+                    ButtonRow(label: "Scale Press", subtitle: "Custom ButtonStyle") {
+                        ScalePressButton()
+                    }
+                    ButtonRow(label: "Bounce", subtitle: "Spring on tap") {
+                        BounceButton()
+                    }
+                }
             }
             .navigationTitle("Button Styles")
         }
-    }
-}
-
-struct LoadingButton: View {
-    @State private var loading = false
-
-    var body: some View {
-        Button {
-            loading = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                loading = false
-            }
-        } label: {
-            if loading {
-                ProgressView()
-                    .tint(.white)
-                    .frame(width: 60)
-            } else {
-                Text("Load")
-                    .frame(width: 60)
-            }
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(.indigo)
-        .disabled(loading)
     }
 }
 

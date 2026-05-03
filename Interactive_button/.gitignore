@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+../.DS_Store
+
+# iOS
+
+../.DS_Store
+
+# Xcode workspace + user data
+Interactive_button.xcodeproj/project.xcworkspace/
+Interactive_button.xcodeproj/xcuserdata/
+xcuserdata/
+/.DS_Store
